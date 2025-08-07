@@ -1,0 +1,17 @@
+{
+  // Aponta pastas específicas como escopo do ESLint (ótimo para monorepos ou apps estruturados)
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+
+  // Ativa validação de ESLint para os principais tipos de arquivos
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+
+  // Aplica correções automáticas ao salvar o arquivo
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  }
+}
