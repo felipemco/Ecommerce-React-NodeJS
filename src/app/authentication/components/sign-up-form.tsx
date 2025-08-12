@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -16,22 +18,18 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
-type FormValues = z.infer<typeof formSchema>;
+import { authClient } from "@/lib/auth-client";
 
 const formSchema = z
   .object({
     name: z.string().min(1, "É necessário informar um nome!"),
-    email: z.email({
-      message: "Email Inválido!",
-    }),
+    email: z.email("Email Inválido!"),
     password: z.string().min(8, "A senha deve conter no minimo 8 caracteres!"),
     passwordConfirmation: z
       .string()
@@ -47,7 +45,10 @@ const formSchema = z
     },
   );
 
+type FormValues = z.infer<typeof formSchema>;
+
 const SignUpForm = () => {
+  const router = useRouter();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -57,6 +58,34 @@ const SignUpForm = () => {
       passwordConfirmation: "",
     },
   });
+
+  async function onSubmit(values: FormValues) {
+    await authClient.signUp.email({
+      name: values.name,
+      email: values.email,
+      password: values.password,
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/");
+        },
+
+        onError: (error) => {
+          if (error.error.code == "USER_ALREADY_EXISTS") {
+            toast.error("E-mail já cadastrado!");
+            form.setError("email", {
+              message: "Email já cadastrado!",
+            });
+          } else {
+            toast.error(error.error.message);
+          }
+        },
+      },
+    });
+
+    console.log("FORMULARIO VALIDADO E ENVIADO!");
+    console.log(values);
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -135,10 +164,5 @@ const SignUpForm = () => {
     </Card>
   );
 };
-
-function onSubmit(values: FormValues) {
-  console.log("FORMULARIO VALIDADO E ENVIADO!");
-  console.log(values);
-}
 
 export default SignUpForm;
