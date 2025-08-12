@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import z from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -16,13 +18,13 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { authClient } from "@/lib/auth-client";
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -30,17 +32,46 @@ const formSchema = z.object({
   email: z.email({
     message: "Email Inválido!",
   }),
-  senha: z.string().min(8, "A senha deve conter no minimo 8 caracteres!"),
+  password: z.string().min(8, "A senha deve conter no minimo 8 caracteres!"),
 });
 
 const SignInForm = () => {
+  const router = useRouter();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
-      senha: "",
+      password: "",
     },
   });
+
+  async function onSubmit(values: FormValues) {
+    await authClient.signIn.email({
+      email: values.email,
+      password: values.password,
+      fetchOptions: {
+        onSuccess: () => {
+          toast.error("Autenticado com sucesso.");
+          console.log("Authenticated with success!");
+          console.log(values);
+          router.push("/");
+        },
+
+        onError: (error) => {
+          if (error.error.code == "INVALID_EMAIL_OR_PASSWORD") {
+            toast.error("E-mail ou senha invalidos.");
+            console.log("Invalid authentication.");
+            console.log(values);
+          } else {
+            toast.error(error.error.message);
+            console.log(error.error.message);
+            console.log(values);
+          }
+        },
+      },
+    });
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -67,7 +98,7 @@ const SignInForm = () => {
             />
             <FormField
               control={form.control}
-              name="senha"
+              name="password"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Senha</FormLabel>
@@ -91,10 +122,5 @@ const SignInForm = () => {
     </Card>
   );
 };
-
-function onSubmit(values: FormValues) {
-  console.log("FORMULARIO VALIDADO E ENVIADO!");
-  console.log(values);
-}
 
 export default SignInForm;
