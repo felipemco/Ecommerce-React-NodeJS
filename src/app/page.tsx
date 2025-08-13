@@ -1,13 +1,7 @@
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Header } from "@/components/common/header";
 
 const Home = () => {
-  return (
-    <main>
-      <h1>Welcome to my app</h1>
-      <Button variant="secondary">Click Aqui</Button>
-    </main>
-  );
+  return <Header />;
 };
 
 export default Home;

@@ -50,10 +50,11 @@ const SignInForm = () => {
       email: values.email,
       password: values.password,
       fetchOptions: {
-        onSuccess: () => {
-          toast.error("Autenticado com sucesso.");
+        onSuccess: async () => {
+          toast.success("Autenticado com sucesso.");
           console.log("Authenticated with success!");
           console.log(values);
+          await authClient.getSession();
           router.push("/");
         },
 

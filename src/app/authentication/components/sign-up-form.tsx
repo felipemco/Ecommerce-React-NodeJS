@@ -66,7 +66,7 @@ const SignUpForm = () => {
       password: values.password,
       fetchOptions: {
         onSuccess: () => {
-          router.push("/");
+          router.push("/authentication");
         },
 
         onError: (error) => {
